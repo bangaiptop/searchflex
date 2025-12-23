@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "searchflex"
+version = "0.1.0"
+description = "Schema-flexible CSV -> Elasticsearch search app with SSR UI"
+requires-python = ">=3.11"
+dependencies = [
+  "flask>=3.0",
+  "python-dotenv>=1.0",
+  "elasticsearch>=8.12.0",
+  "click>=8.1",
+]
+
+[project.scripts]
+searchflex = "searchflex.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

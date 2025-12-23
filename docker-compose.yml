@@ -1,0 +1,60 @@
+services:
+  # ============================
+  # Elasticsearch service
+  # ============================
+  elasticsearch:
+    # Image resmi Elasticsearch versi 8.x
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
+
+    environment:
+      # Mode single-node (tidak ada cluster)
+      - discovery.type=single-node
+
+      # Nonaktifkan security (HTTPS, auth)
+      # Aman untuk lokal / development
+      - xpack.security.enabled=false
+
+      # Konfigurasi heap Java Elasticsearch
+      # Sesuaikan jika dataset sangat besar
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+
+    # Expose port Elasticsearch ke host
+    ports:
+      - "9200:9200"
+
+    # Volume persisten untuk data Elasticsearch
+    # Data index tidak hilang saat container restart
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
+  # ============================
+  # SearchFlex application
+  # ============================
+  app:
+    # Build image dari Dockerfile di root project
+    build: .
+
+    # Load environment variables dari file .env
+    env_file:
+      - .env
+
+    # Mount folder data CSV dari host ke container
+    # Aplikasi akan membaca CSV dari /app/data
+    volumes:
+      - ./data:/app/data
+
+    # Expose web UI Flask ke host
+    ports:
+      - "8000:8000"
+
+    # Pastikan Elasticsearch dijalankan lebih dulu
+    depends_on:
+      - elasticsearch
+
+# ============================
+# Named volumes
+# ============================
+volumes:
+  # Volume untuk menyimpan data Elasticsearch
+  # Tidak terhapus saat docker compose down
+  es_data:

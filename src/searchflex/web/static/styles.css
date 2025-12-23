@@ -1,0 +1,16 @@
+body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 24px; }
+.header { margin-bottom: 16px; }
+.header .sub { margin-top: -8px; color: #666; }
+.search-form { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+.search-form input[type=text] { flex: 1; padding: 10px; font-size: 16px; }
+.search-form select, .search-form button { padding: 10px; font-size: 14px; }
+.meta { color: #444; margin: 8px 0 16px; }
+.results { display: flex; flex-direction: column; gap: 12px; }
+.card { border: 1px solid #ddd; border-radius: 10px; padding: 12px; }
+.card-meta { display:flex; gap: 12px; color: #666; font-size: 12px; margin-bottom: 8px; }
+.kv { width: 100%; border-collapse: collapse; }
+.kv td { vertical-align: top; padding: 6px 4px; border-top: 1px solid #f0f0f0; }
+.kv td.k { width: 180px; font-weight: 600; color: #333; }
+.kv td.v { color: #111; word-break: break-word; }
+.pager { margin-top: 16px; display:flex; justify-content: space-between; }
+.pager a { text-decoration:none; }

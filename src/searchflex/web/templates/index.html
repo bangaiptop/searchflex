@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SearchFlex</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="header">
+    <h1><a href="/" style="text-decoration:none;color:inherit;">Cari Data</a></h1>
+    <p class="sub">Schema-flexible CSV search</p>
+  </div>
+
+  <form method="GET" action="/" class="search-form">
+    <input type="text" name="q" value="{{ query }}" placeholder="Masukkan kata kunci..." autofocus>
+
+    <select name="per_page">
+      {% for n in [5,10,20,50] %}
+        <option value="{{n}}" {% if per_page==n %}selected{% endif %}>{{n}} / page</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit">Cari</button>
+  </form>
+
+  {% if query and total_hits == 0 %}
+    <p><em>No results found for '{{ query }}'.</em></p>
+  {% endif %}
+
+  {% if total_hits > 0 %}
+    <div class="meta">
+      <p>
+        <strong>{{ total_hits }}</strong> hasil.
+        Halaman {{ page }} / {{ total_pages }}
+      </p>
+    </div>
+
+    <div class="results">
+      {% for item in items %}
+        <div class="card">
+          <div class="card-meta">
+            <span>score: {{ '%.3f'|format(item._score or 0) }}</span>
+            {% if item._source_file %}<span>file: {{ item._source_file }}</span>{% endif %}
+            {% if item._source_row %}<span>row: {{ item._source_row }}</span>{% endif %}
+          </div>
+          <table class="kv">
+            <tbody>
+              {% for k, v in item.fields.items() %}
+                <tr>
+                  <td class="k">{{ k }}</td>
+                  <td class="v">{{ v }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="pager">
+      {% if page > 1 %}
+        <a href="/?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ page-1 }}">← Prev</a>
+      {% endif %}
+      {% if page < total_pages %}
+        <a href="/?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ page+1 }}">Next →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</body>
+</html>
