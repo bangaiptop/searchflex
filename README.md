@@ -1,3 +1,4 @@
+
 # SearchFlex
 
 SearchFlex adalah aplikasi pencarian data CSV berbasis Python, Flask, dan Elasticsearch. Aplikasi ini dirancang untuk menangani data CSV dengan struktur kolom yang tidak tetap dan volume data yang besar. SearchFlex memungkinkan pengguna melakukan pencarian teks secara fleksibel tanpa bergantung pada nama kolom, serta mendukung proses reindex data tanpa downtime.
@@ -21,33 +22,33 @@ SearchFlex menyelesaikan masalah tersebut dengan pendekatan schema-flexible dan 
 ## Konsep Utama
 
 1. Penyimpanan data fleksibel  
-   Semua pasangan key–value dari CSV disimpan di dalam field 'fields' menggunakan tipe 'flattened' di Elasticsearch. Dengan cara ini, perubahan atau penambahan kolom tidak memerlukan perubahan mapping.
+   Semua pasangan key–value dari CSV disimpan di dalam field *fields* menggunakan tipe *flattened* di Elasticsearch. Dengan cara ini, perubahan atau penambahan kolom tidak memerlukan perubahan mapping.
 
 2. Pencarian universal  
-   Seluruh nilai dalam satu baris CSV digabungkan ke dalam satu field '_search_text'. Pencarian dilakukan terhadap field ini sehingga tidak bergantung pada nama kolom tertentu.
+   Seluruh nilai dalam satu baris CSV digabungkan ke dalam satu field *_search_text*. Pencarian dilakukan terhadap field ini sehingga tidak bergantung pada nama kolom tertentu.
 
 
 3. Zero-downtime reindex  
-   Proses reindex menggunakan index sementara dengan nama berbasis timestamp, kemudian alias 'documents' diarahkan ke index baru setelah proses selesai.
+   Proses reindex menggunakan index sementara dengan nama berbasis timestamp, kemudian alias *documents* diarahkan ke index baru setelah proses selesai.
 
 4. Guardrail keamanan  
-   Parameter 'SWAP_MIN_RATIO' digunakan untuk mencegah alias swap jika jumlah dokumen hasil reindex terlalu kecil dibandingkan index sebelumnya.
+   Parameter *SWAP_MIN_RATIO* digunakan untuk mencegah alias swap jika jumlah dokumen hasil reindex terlalu kecil dibandingkan index sebelumnya.
 
 ---
 
 ## Prasyarat
 
 Pastikan perangkat Anda sudah memiliki:
-- Docker
-- Docker Compose
+- [Docker](https://www.docker.com/)
+- [Docker Compose](https://docs.docker.com/compose/)
 
 Verifikasi instalasi dengan perintah:
 
 bash
-'''
-docker --version
-docker compose version
-''''
+
+    docker --version
+    docker compose version
+
 
 ---
 
@@ -56,17 +57,15 @@ docker compose version
 ### 1. Clone repository
 
 bash
-'''
-git clone <REPO_URL>
-cd search_app_flex
-'''
+
+    git clone https://github.com/bangaiptop/searchflex.git
+    cd search_app_flex
 
 ### 2. Siapkan file environment
 
 bash
-'''
-cp .env.example .env
-'''
+
+    cp .env.example .env
 
 File '.env' default sudah cukup untuk menjalankan aplikasi dalam mode development. Tidak perlu melakukan perubahan kecuali Anda ingin menyesuaikan konfigurasi Elasticsearch atau Flask.
 
@@ -74,33 +73,30 @@ File '.env' default sudah cukup untuk menjalankan aplikasi dalam mode developmen
 
 Letakkan satu atau lebih file CSV di dalam folder:
 
-'''
-./data/
-'''
+
+> ./data/
+
 
 Contoh struktur:
 
-'''
 data/
 ├── indopol.csv
 ├── dataset_lain.csv
-'''
+
 
 File CSV dapat memiliki kolom apa pun dan tidak harus konsisten antar file.
 
 ### 4. Jalankan aplikasi dengan Docker Compose
 
 bash
-'''
-docker compose up --build -d
-'''
+
+    docker compose up --build -d
 
 Pastikan container berjalan dengan perintah:
 
 bash
-'''
-docker compose ps
-'''
+
+    docker compose ps
 
 ---
 
@@ -109,9 +105,8 @@ docker compose ps
 Setelah container aktif, lakukan proses indexing:
 
 bash
-'''
-docker compose exec app python -m searchflex.cli reindex
-'''
+
+    docker compose exec app python -m searchflex.cli reindex
 
 Pada proses ini:
 
@@ -128,15 +123,13 @@ Jika berhasil, akan muncul output yang menunjukkan jumlah dokumen yang terindeks
 
 Buka browser dan akses:
 
-'''
-http://localhost:8000
-'''
+    http://localhost:8000
+
 
 Contoh pencarian dengan query:
 
-'''
-http://localhost:8000/?q=bambang
-'''
+    http://localhost:8000/?q=bambang
+
 
 ---
 
@@ -145,23 +138,20 @@ http://localhost:8000/?q=bambang
 Reindex ulang data CSV:
 
 bash
-'''
-docker compose exec app python -m searchflex.cli reindex
-'''
+
+    docker compose exec app python -m searchflex.cli reindex
 
 Melihat daftar index Elasticsearch:
 
 bash
-'''
-curl http://localhost:9200/_cat/indices?v
-'''
+
+    curl http://localhost:9200/_cat/indices?v
 
 Melihat alias Elasticsearch:
 
 bash
-'''
-curl http://localhost:9200/_cat/aliases?v
-'''
+
+    curl http://localhost:9200/_cat/aliases?v
 
 ---
 
@@ -171,7 +161,7 @@ curl http://localhost:9200/_cat/aliases?v
 * Field '_search_text' dibatasi panjangnya untuk mencegah dokumen terlalu besar.
 * Untuk jutaan baris data, disarankan:
 
-  * Menambah heap Elasticsearch melalui 'ES_JAVA_OPTS'
+  * Menambah heap Elasticsearch melalui *ES_JAVA_OPTS*
   * Menyesuaikan jumlah shard dan replica
   * Menjalankan reindex saat beban sistem rendah
 
@@ -181,13 +171,12 @@ curl http://localhost:9200/_cat/aliases?v
 
 * Flask digunakan untuk antarmuka web dan HTTP API.
 * Elasticsearch digunakan sebagai mesin pencari.
-* Field 'fields' menyimpan data CSV secara fleksibel.
-* Field '_search_text' digunakan sebagai target pencarian utama.
-* Alias 'documents' memastikan proses reindex tidak mengganggu layanan.
+* Field 'fields menyimpan data CSV secara fleksibel.
+* Field *_search_text* digunakan sebagai target pencarian utama.
+* Alias *documents* memastikan proses reindex tidak mengganggu layanan.
 
 ---
 
 ## Penutup
 
 Jika aplikasi berhasil dijalankan, data CSV berhasil diindex, dan pencarian dapat dilakukan melalui antarmuka web, maka instalasi SearchFlex telah berhasil sepenuhnya. Aplikasi siap digunakan untuk kebutuhan pencarian data CSV berskala besar dengan struktur yang dinamis.
-
