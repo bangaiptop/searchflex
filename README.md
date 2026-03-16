@@ -59,7 +59,7 @@ bash
 bash
 
     git clone https://github.com/bangaiptop/searchflex.git
-    cd search_app_flex
+    cd searchflex
 
 ### 2. Siapkan file environment
 
